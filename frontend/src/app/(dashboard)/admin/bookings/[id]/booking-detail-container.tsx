@@ -12,11 +12,11 @@ import { BookingService } from '@/Resources/Booking/Services/BookingServices';
 import { PaymentService } from '@/Resources/Payment/Services/PaymentServices';
 
 import { errorMessage } from '@/config/axios-config';
-
 import { Button } from '@/components/ui/button';
 
 import { BookingDetailView } from './booking-detail';
 import { BookingManagement } from './booking-management';
+import { PaymentManagement } from './payment-management';
 
 import type { PaymentFormData } from './payment-form';
 
@@ -54,7 +54,9 @@ export function BookingDetailContainer({
         }),
       ]);
 
-      toast.success('Payment recorded successfully');
+      toast.success(
+        'Payment recorded successfully',
+      );
     },
   });
 
@@ -107,6 +109,8 @@ export function BookingDetailContainer({
       />
 
       <BookingManagement booking={query.data} />
+
+      <PaymentManagement booking={query.data} />
     </>
   );
 }
