@@ -16,6 +16,8 @@ import { errorMessage } from '@/config/axios-config';
 import { Button } from '@/components/ui/button';
 
 import { BookingDetailView } from './booking-detail';
+import { BookingManagement } from './booking-management';
+
 import type { PaymentFormData } from './payment-form';
 
 type Props = {
@@ -72,7 +74,9 @@ export function BookingDetailContainer({
 
   if (query.isPending) {
     return (
-      <p role="status">Loading booking details...</p>
+      <p role="status">
+        Loading booking details...
+      </p>
     );
   }
 
@@ -96,9 +100,13 @@ export function BookingDetailContainer({
   }
 
   return (
-    <BookingDetailView
-      booking={query.data}
-      onPayment={handlePayment}
-    />
+    <>
+      <BookingDetailView
+        booking={query.data}
+        onPayment={handlePayment}
+      />
+
+      <BookingManagement booking={query.data} />
+    </>
   );
 }
