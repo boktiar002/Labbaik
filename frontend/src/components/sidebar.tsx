@@ -35,7 +35,7 @@ export function Sidebar({
   logoutAction,
 }: Props) {
   return (
-    <aside className="flex w-full flex-col bg-emerald-900 p-4 text-white md:min-h-screen md:w-60">
+    <aside className="flex w-full flex-col bg-emerald-900 p-4 text-white md:min-h-screen md:w-60 print:hidden">
       <div className="mb-6 px-2">
         <p className="text-xl font-bold">Labbaik</p>
 
