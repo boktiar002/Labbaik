@@ -11,6 +11,10 @@ import { Brackets, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
 import { User } from './entities/user.entity';
+import { Booking } from '../bookings/entities/booking.entity';
+import { Package } from '../packages/entities/package.entity';
+import { Payment } from '../payments/entities/payment.entity';
+import { Announcement } from '../announcements/entities/announcement.entity';
 
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -257,5 +261,63 @@ export class UsersService {
     return {
       message: 'Password changed successfully',
     };
+  }
+
+  async remove(id: number) {
+    await this.repo.manager.transaction(
+      async (manager) => {
+        const user = await manager.findOne(User, {
+          where: { id },
+          lock: {
+            mode: 'pessimistic_write',
+          },
+        });
+
+        if (!user) {
+          throw new NotFoundException(
+            'User not found',
+          );
+        }
+
+        if (user.role === Role.ADMIN) {
+          throw new ForbiddenException(
+            'Administrator accounts cannot be deleted',
+          );
+        }
+
+        const bookings = await manager.countBy(
+          Booking,
+          { pilgrimId: id },
+        );
+
+        const packages = await manager.countBy(
+          Package,
+          { leaderId: id },
+        );
+
+        const payments = await manager.countBy(
+          Payment,
+          { receivedById: id },
+        );
+
+        const announcements = await manager.countBy(
+          Announcement,
+          { authorId: id },
+        );
+
+        if (
+          bookings > 0 ||
+          packages > 0 ||
+          payments > 0 ||
+          announcements > 0
+        ) {
+          throw new ConflictException(
+            'This user has associated records and cannot be deleted',
+          );
+        }
+
+        await manager.delete(User, id);
+      },
+    );
   }
 }

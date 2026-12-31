@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -78,5 +80,14 @@ export class UsersController {
     @CurrentUser() me: AuthUser,
   ) {
     return this.users.update(id, dto, me);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete(':id')
+  @HttpCode(204)
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.users.remove(id);
   }
 }

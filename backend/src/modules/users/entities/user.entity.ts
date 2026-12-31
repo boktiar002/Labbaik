@@ -6,8 +6,10 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-import { Package } from '../../packages/entities/package.entity';
 import { Role } from '../../../common/enums';
+
+import { Package } from '../../packages/entities/package.entity';
+import { Booking } from '../../bookings/entities/booking.entity';
 
 @Entity('users')
 export class User {
@@ -59,4 +61,10 @@ export class User {
     (pkg) => pkg.leader,
   )
   ledPackages: Package[];
+
+  @OneToMany(
+    () => Booking,
+    (booking) => booking.pilgrim,
+  )
+  bookings: Booking[];
 }

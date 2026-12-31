@@ -124,8 +124,38 @@ export class ServicesService {
   }
 
   async remove(id: number) {
-    const service = await this.findOne(id);
+    await this.repo.manager.transaction(
+      async (manager) => {
+        const service = await manager.findOne(
+          Service,
+          {
+            where: { id },
+            lock: {
+              mode: 'pessimistic_write',
+            },
+          },
+        );
 
-    await this.repo.remove(service);
+        if (!service) {
+          throw new NotFoundException(
+            'Service not found',
+          );
+        }
+
+        const assigned = await manager
+          .createQueryBuilder(Service, 's')
+          .innerJoin('s.packages', 'p')
+          .where('s.id = :id', { id })
+          .getCount();
+
+        if (assigned > 0) {
+          throw new ConflictException(
+            'This service is assigned to a package and cannot be deleted',
+          );
+        }
+
+        await manager.delete(Service, id);
+      },
+    );
   }
 }
