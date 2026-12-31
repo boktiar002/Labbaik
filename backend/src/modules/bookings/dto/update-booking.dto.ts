@@ -1,8 +1,8 @@
 import {
   IsEnum,
   IsInt,
-  IsOptional,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 import {
@@ -11,16 +11,16 @@ import {
 } from '../../../common/enums';
 
 export class UpdateBookingDto {
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsInt()
   @Min(0)
   discount?: number;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsEnum(VisaStatus)
   visaStatus?: VisaStatus;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsEnum(BookingStatus)
   status?: BookingStatus;
 }
