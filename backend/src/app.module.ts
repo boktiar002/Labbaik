@@ -6,6 +6,8 @@ import { PostgresDatabaseProviderModule } from './providers/database/postgres/pr
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+import { AuthModule } from './modules/auth/auth.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -13,6 +15,8 @@ import { AppService } from './app.service';
     }),
 
     PostgresDatabaseProviderModule,
+
+    AuthModule,
   ],
 
   controllers: [AppController],
