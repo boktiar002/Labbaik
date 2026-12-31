@@ -1,6 +1,8 @@
+import { Role } from '../enums/role.enum';
+
 export interface AuthUser {
-  id: string;
-  username?: string;
-  email?: string;
-  roles: string[];
+  id: number;
+  email: string;
+  role: Role;
+  name: string;
 }
