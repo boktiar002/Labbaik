@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
+import { Package } from '../../packages/entities/package.entity';
 import { Role } from '../../../common/enums';
 
 @Entity('users')
@@ -51,4 +53,10 @@ export class User {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @OneToMany(
+    () => Package,
+    (pkg) => pkg.leader,
+  )
+  ledPackages: Package[];
 }

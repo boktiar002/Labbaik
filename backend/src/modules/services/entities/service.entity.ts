@@ -1,8 +1,11 @@
 import {
   Column,
   Entity,
+  ManyToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+
+import { Package } from '../../packages/entities/package.entity';
 
 @Entity('services')
 export class Service {
@@ -17,4 +20,10 @@ export class Service {
     nullable: true,
   })
   description: string | null;
+
+  @ManyToMany(
+    () => Package,
+    (pkg) => pkg.services,
+  )
+  packages: Package[];
 }
