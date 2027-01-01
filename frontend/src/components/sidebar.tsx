@@ -1,14 +1,11 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
-type Props = {
-  role: 'ADMIN' | 'LEADER' | 'PILGRIM';
-  name: string;
-  logoutAction: ReactNode;
-};
+import { LogoutButton } from './logout-button';
+
+import type { Role } from '@/lib/types';
 
 const LINKS: Record<
-  Props['role'],
+  Role,
   { href: string; label: string }[]
 > = {
   ADMIN: [
@@ -19,10 +16,15 @@ const LINKS: Record<
     { href: '/admin/leaders', label: 'Group leaders' },
     { href: '/admin/bookings', label: 'Bookings' },
   ],
+
   LEADER: [
     { href: '/leader', label: 'Dashboard' },
-    { href: '/leader/announcements', label: 'Announcements' },
+    {
+      href: '/leader/announcements',
+      label: 'Announcements',
+    },
   ],
+
   PILGRIM: [
     { href: '/pilgrim', label: 'My bookings' },
     { href: '/pilgrim/trip', label: 'Trip updates' },
@@ -32,19 +34,26 @@ const LINKS: Record<
 export function Sidebar({
   role,
   name,
-  logoutAction,
-}: Props) {
+}: {
+  role: Role;
+  name: string;
+}) {
   return (
-    <aside className="flex w-full flex-col bg-emerald-900 p-4 text-white md:min-h-screen md:w-60 print:hidden">
+    <aside className="flex w-full flex-col bg-emerald-900 p-4 text-white md:min-h-screen md:w-60 md:shrink-0 print:hidden">
       <div className="mb-6 px-2">
-        <p className="text-xl font-bold">Labbaik</p>
+        <p className="text-xl font-bold">
+          Labbaik
+        </p>
 
         <p className="text-xs text-amber-400">
           Hajj &amp; Umrah Agency
         </p>
       </div>
 
-      <nav className="flex flex-wrap gap-1 md:flex-col">
+      <nav
+        aria-label="Dashboard navigation"
+        className="flex flex-wrap gap-1 md:flex-col"
+      >
         {LINKS[role].map((link) => (
           <Link
             key={link.href}
@@ -64,11 +73,15 @@ export function Sidebar({
       </nav>
 
       <div className="mt-auto px-2 pt-6 text-sm">
-        <p className="mb-2 text-white/70">
+        <p className="mb-1 font-medium">
           {name}
         </p>
 
-        {logoutAction}
+        <p className="mb-4 text-xs text-white/70">
+          {role}
+        </p>
+
+        <LogoutButton />
       </div>
     </aside>
   );
