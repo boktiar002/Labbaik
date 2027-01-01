@@ -23,7 +23,6 @@ export default async function PilgrimBookingDetailPage({
   await requireRole('PILGRIM');
 
   const { id } = await params;
-
   const bookingId = Number(id);
 
   if (
@@ -33,17 +32,9 @@ export default async function PilgrimBookingDetailPage({
     notFound();
   }
 
-  try {
-    const booking = await serverGet<Booking>(
-      `/bookings/${bookingId}`,
-    );
-
-    return (
-      <PilgrimBookingDetailView
-        booking={booking}
-      />
-    );
-  } catch (error) {
+  const booking = await serverGet<Booking>(
+    `/bookings/${bookingId}`,
+  ).catch((error: unknown) => {
     if (
       error instanceof ApiError &&
       (error.status === 403 || error.status === 404)
@@ -52,5 +43,9 @@ export default async function PilgrimBookingDetailPage({
     }
 
     throw error;
-  }
+  });
+
+  return (
+    <PilgrimBookingDetailView booking={booking} />
+  );
 }

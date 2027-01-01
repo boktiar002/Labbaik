@@ -23,7 +23,6 @@ export default async function ReceiptPage({
   await requireRole('ADMIN', 'PILGRIM');
 
   const { id } = await params;
-
   const paymentId = Number(id);
 
   if (
@@ -33,20 +32,18 @@ export default async function ReceiptPage({
     notFound();
   }
 
-  try {
-    const receipt = await serverGet<Payment>(
-      `/payments/${paymentId}`,
-    );
-
-    return <ReceiptView receipt={receipt} />;
-  } catch (error) {
+  const receipt = await serverGet<Payment>(
+    `/payments/${paymentId}`,
+  ).catch((error: unknown) => {
     if (
       error instanceof ApiError &&
-      (error.status === 404 || error.status === 403)
+      (error.status === 403 || error.status === 404)
     ) {
       notFound();
     }
 
     throw error;
-  }
+  });
+
+  return <ReceiptView receipt={receipt} />;
 }
