@@ -1,45 +1,37 @@
-import { getCurrentUser } from "@/common/helpers/auth.helper";
-import { IRequest } from "@/common/interfaces/request.interface";
 import {
   createParamDecorator,
   ExecutionContext,
   UnauthorizedException,
-} from "@nestjs/common";
+} from '@nestjs/common';
+
+import type { AuthUser } from '../interfaces/auth-user.interface';
+
+type RequestWithUser = {
+  user?: AuthUser;
+};
 
 export const CurrentUser = createParamDecorator(
-  (data: unknown, context: ExecutionContext) => {
-    const req: IRequest = context.switchToHttp().getRequest();
+  (_data: unknown, context: ExecutionContext) => {
+    const request = context
+      .switchToHttp()
+      .getRequest<RequestWithUser>();
 
-    // Debug logging
-    console.log("[CurrentUser Decorator] Request headers:", {
-      authorization: req.headers.authorization ? "Present" : "Missing",
-      user: req.user ? "Present" : "Missing",
-      userData: req.user,
-    });
-
-    const user = getCurrentUser(req);
-
-    console.log("[CurrentUser Decorator] getCurrentUser result:", user);
-
-    if (typeof user === "string") {
-      console.log("[CurrentUser Decorator] Error:", user);
-      throw new UnauthorizedException(user);
+    if (!request.user) {
+      throw new UnauthorizedException(
+        'User not authenticated',
+      );
     }
 
-    if (!user) {
-      console.log("[CurrentUser Decorator] No user found");
-      throw new UnauthorizedException("User not authenticated");
-    }
-
-    return user;
+    return request.user;
   },
 );
 
 export const OptionalCurrentUser = createParamDecorator(
-  (data: unknown, context: ExecutionContext) => {
-    const req: IRequest = context.switchToHttp().getRequest();
-    const user = getCurrentUser(req);
-    if (typeof user === "string") return null;
-    return user;
+  (_data: unknown, context: ExecutionContext) => {
+    const request = context
+      .switchToHttp()
+      .getRequest<RequestWithUser>();
+
+    return request.user ?? null;
   },
 );
