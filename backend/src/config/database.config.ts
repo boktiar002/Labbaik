@@ -5,6 +5,14 @@ import {
 } from "typeorm";
 import { camelCase, snakeCase } from "typeorm/util/StringUtils";
 import * as dotenv from "dotenv";
+import { User } from '../modules/users/entities/user.entity';
+import { Package } from '../modules/packages/entities/package.entity';
+import { Service } from '../modules/services/entities/service.entity';
+import { Booking } from '../modules/bookings/entities/booking.entity';
+import { Payment } from '../modules/payments/entities/payment.entity';
+import { ItineraryItem } from '../modules/itinerary/entities/itinerary-item.entity';
+import { Announcement } from '../modules/announcements/entities/announcement.entity';
+
 dotenv.config();
 
 /**
@@ -75,15 +83,36 @@ export class SnakeNamingStrategy
   }
 }
 
+const databaseUrl = process.env.DATABASE_URL?.trim();
+
 export const dataSourceOptions: DataSourceOptions = {
   type: "postgres",
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : undefined,
-  username: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
+
+  ...(databaseUrl
+    ? {
+        url: databaseUrl,
+        ssl: { rejectUnauthorized: true },
+        poolSize: 3,
+      }
+    : {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT
+          ? parseInt(process.env.DB_PORT)
+          : undefined,
+        username: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_DATABASE,
+      }),
   schema: "public",
-  entities: [__dirname + "/../modules/**/entities/*.entity.{ts,js}"],
+  entities: [
+    User,
+    Package,
+    Service,
+    Booking,
+    Payment,
+    ItineraryItem,
+    Announcement,
+  ],
   namingStrategy: new SnakeNamingStrategy(),
   migrations: [__dirname + "/../database/migrations/*.{ts,js}"],
   logging: process.env.NODE_DB_ENV

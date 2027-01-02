@@ -2,11 +2,6 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
-const base = (
-  process.env.API_BASE_URL ??
-  'http://127.0.0.1:4000'
-).replace(/\/+$/, '');
-
 export class ApiError extends Error {
   constructor(public status: number) {
     super(`API returned ${status}`);
@@ -15,6 +10,16 @@ export class ApiError extends Error {
 }
 
 export async function serverGet<T>(path: string): Promise<T> {
+  const configuredBase = process.env.API_BASE_URL?.trim();
+
+  if (process.env.VERCEL === '1' && !configuredBase) {
+    throw new Error('Backend service binding is not configured');
+  }
+
+  const base = (
+    configuredBase || 'http://127.0.0.1:4000'
+  ).replace(/\/+$/, '');
+
   const token = (await cookies())
     .get('labbaik_session')?.value;
 
