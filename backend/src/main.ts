@@ -32,12 +32,27 @@ async function bootstrap() {
     );
   }
 
-  const allowedOrigins = (
+  const configuredOrigins = (
     process.env.CORS_ORIGINS ?? ''
   )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  const deploymentOrigins =
+    process.env.VERCEL === '1'
+      ? [
+          process.env.VERCEL_URL,
+          process.env.VERCEL_BRANCH_URL,
+          process.env.VERCEL_PROJECT_PRODUCTION_URL,
+        ]
+          .filter((host): host is string => Boolean(host))
+          .map((host) => `https://${host}`)
+      : [];
+
+  const allowedOrigins = [
+    ...new Set([...configuredOrigins, ...deploymentOrigins]),
+  ];
 
   if (allowedOrigins.length === 0) {
     throw new Error('CORS_ORIGINS is required');
